@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract sources and test packet parser
         run: |
-          unzip -q Pulse-iOS-Build.zip
+          python3 -m zipfile -e Pulse-iOS-Build.zip .
           cd Pulse-iOS
           clang -Wall -Wextra Tests/PacketTests.c -o /tmp/packet-tests
           /tmp/packet-tests
