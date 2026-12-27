@@ -1,0 +1,33 @@
+name: Pulse IPA
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract sources and test packet parser
+        run: |
+          unzip -q Pulse-iOS-Build.zip
+          cd Pulse-iOS
+          clang -Wall -Wextra Tests/PacketTests.c -o /tmp/packet-tests
+          /tmp/packet-tests
+      - name: Build and verify iPhone application
+        working-directory: Pulse-iOS
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 build_ipa.py 2>&1 | tee build.log || {
+            grep -E 'error:|fatal error|Traceback|Error:' build.log | head -40 >> "$GITHUB_STEP_SUMMARY" || true
+            exit 1
+          }
+          unzip -l Pulse-Unsigned.ipa | grep 'Payload/Pulse.app/Pulse$'
+          shasum -a 256 Pulse-Unsigned.ipa >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-Unsigned
+          path: Pulse-iOS/Pulse-Unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
