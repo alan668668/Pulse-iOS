@@ -96,11 +96,13 @@ private struct ReportPreview:View {
                     Label("分享报告 · \(images.count) 张",systemImage:"square.and.arrow.up")
                         .frame(maxWidth:.infinity).padding(.vertical,7)
                 }.buttonStyle(.borderedProminent).disabled(images.isEmpty)
+                .popover(isPresented: $sharing, attachmentAnchor: .rect(.bounds)) {
+                    SharePictures(images: images).presentationCompactAdaptation(.sheet)
+                }
             }
             .padding().navigationTitle("报告预览").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("完成") { dismiss() } }
             .onChange(of:masked,initial:true) { _,_ in render() }
-            .sheet(isPresented:$sharing) { SharePictures(images:images) }
         }
     }
 }

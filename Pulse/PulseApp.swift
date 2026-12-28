@@ -5,68 +5,62 @@ import MapKit
 @main
 struct PulseApp: App {
     var body: some Scene {
-        WindowGroup { Shell().preferredColorScheme(.dark).tint(.mint) }
+        WindowGroup { Shell().tint(Color.pulseBlue) }
     }
 }
 
 extension View {
     func panel() -> some View {
-        padding(16).background(Color.white.opacity(0.065), in: RoundedRectangle(cornerRadius: 22))
+        padding(16).background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 28))
     }
 }
 
 struct Dashboard: View {
+    @Environment(\.pulseWide) private var wide
     @ObservedObject var model: Monitor
     @EnvironmentObject var lab: Lab
-    @State private var bandwidthMB = 8
     @FocusState private var editing: Bool
     var body: some View {
-        ZStack {
-            LinearGradient(colors: [Color(red: 0.03, green: 0.16, blue: 0.19),
-                                    Color(red: 0.035, green: 0.055, blue: 0.10)],
-                           startPoint: .topLeading, endPoint: .center).ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text("P U L S E").font(.caption.bold()).foregroundStyle(.mint)
-                            Text(model.mode == .path ? "路径地图" : "网络测速").font(.largeTitle.bold())
-                        }
-                        Spacer()
-                        Label(model.network, systemImage: "network").font(.subheadline)
-                            .padding(10).background(.thinMaterial, in: Capsule())
-                    }
-                    if model.mode != .path {
-                    Bandwidth(size:$bandwidthMB,blocked:model.running)
-                    TimingCard()
+        PulsePage {
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("P U L S E").font(.caption.bold()).foregroundStyle(Color.pulseBlue)
+                    Text(model.mode == .path ? "路径地图" : model.mode.rawValue).font(.largeTitle.bold())
+                }
+                Spacer()
+                Label(model.network, systemImage: "network").font(.subheadline)
+                    .padding(10).background(.thinMaterial, in: Capsule())
+            }
+            PulseColumns {
+                if model.mode != .path {
+                    if model.mode == .web { TimingCard() }
                     Picker("测试类型", selection: $model.mode) {
                         ForEach([Mode.web,.tcp,.ping], id: \.self) { Text($0.rawValue).tag($0) }
                     }.pickerStyle(.segmented).disabled(model.running)
                         .onChange(of: model.mode) { _, _ in model.reset() }
-                    }
-                    if model.mode == .path { vpnPanel }
-                    controls.disabled(lab.active)
-                    if !model.target.isEmpty {
-                        HStack {
-                            Text(model.target).font(.caption.monospaced()).textSelection(.enabled)
-                            Spacer()
-                            if !model.running {
-                                ShareLink(item: model.report) { Image(systemName: "square.and.arrow.up") }
-                            }
+                }
+                if model.mode == .path { vpnPanel }
+                controls.disabled(lab.active)
+                if !model.target.isEmpty {
+                    HStack {
+                        Text(model.target).font(.caption.monospaced()).textSelection(.enabled)
+                        Spacer()
+                        if !model.running {
+                            ShareLink(item: model.report) { Image(systemName: "square.and.arrow.up") }
                         }
                     }
-                    if !model.status.isEmpty {
-                        HStack {
-                            if model.running { ProgressView().controlSize(.small) }
-                            Text(model.status).font(.subheadline.bold()).foregroundStyle(.mint)
-                        }
+                }
+                if !model.status.isEmpty {
+                    HStack {
+                        if model.running { ProgressView().controlSize(.small) }
+                        Text(model.status).font(.subheadline.bold()).foregroundStyle(Color.pulseBlue)
                     }
-                    if model.mode == .path { RouteView(hops: model.hops) }
-                    else { metrics }
-                    Text(model.mode.note).font(.footnote).foregroundStyle(.secondary)
-                }.padding(18)
-            }.scrollDismissesKeyboard(.immediately)
-
+                }
+            } secondary: {
+                if model.mode == .path { RouteView(hops: model.hops) }
+                else { metrics }
+                Text(model.mode.note).font(.footnote).foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -99,7 +93,7 @@ struct Dashboard: View {
         VStack(spacing: 14) {
             VStack(spacing: 14) {
                 HStack {
-                    Image(systemName: "scope").foregroundStyle(.mint)
+                    Image(systemName: "scope").foregroundStyle(Color.pulseBlue)
                     TextField("域名或 IP", text: $model.host)
                         .keyboardType(.URL).textInputAutocapitalization(.never)
                         .autocorrectionDisabled().focused($editing)
@@ -108,7 +102,7 @@ struct Dashboard: View {
                         TextField("端口", text: $model.port).keyboardType(.numberPad)
                             .frame(width: 62).focused($editing)
                     }
-                }.padding(12).background(.black.opacity(0.23), in: RoundedRectangle(cornerRadius: 12))
+                }.padding(12).background(Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
                 if model.mode == .path {
                     Toggle("在世界地图标注地区", isOn: $model.geo)
                     Text("开启后会将公网跳点 IP 发给 ipwho.is 查询大致地区。位置可能有误，不使用手机 GPS。")
@@ -119,7 +113,7 @@ struct Dashboard: View {
                         Spacer()
                         Picker("次数", selection: $model.count) {
                             ForEach([5,10,30,120], id: \.self) { Text("\($0)").tag($0) }
-                        }.pickerStyle(.segmented).frame(width: 200)
+                        }.pickerStyle(.segmented).frame(maxWidth: 200)
                     }
                 }
             }.disabled(model.running)
@@ -130,7 +124,7 @@ struct Dashboard: View {
                 Label(model.running ? "停止测试" : (model.mode == .path ? "开始跟踪" : "开始测试"),
                       systemImage: model.running ? "stop.fill" : "play.fill")
                     .font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
-            }.buttonStyle(.borderedProminent).tint(model.running ? .orange : .mint).foregroundStyle(.black)
+            }.buttonStyle(.borderedProminent).tint(model.running ? Color.orange : Color.pulseBlue).foregroundStyle(.white)
         }.panel()
     }
 
@@ -146,7 +140,7 @@ struct Dashboard: View {
             Text("平均耗时").font(.subheadline).foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline) {
                 Text(millis(model.mean)).font(.system(size: 48, weight: .semibold, design: .rounded))
-                    .monospacedDigit().foregroundStyle(.mint)
+                    .monospacedDigit().foregroundStyle(Color.pulseBlue)
                 Text("ms").foregroundStyle(.secondary)
             }
             if model.times.isEmpty {
@@ -161,7 +155,7 @@ struct Dashboard: View {
                             .cornerRadius(4)
                     }
                 }.chartXScale(domain: 0...((model.samples.last?.id ?? 0) + 1))
-                    .chartXAxis(.hidden).frame(height: 118)
+                    .chartXAxis(.hidden).frame(height: wide ? 225 : 118)
             }
             Divider()
             HStack {
@@ -187,6 +181,7 @@ struct Dashboard: View {
 }
 
 struct RouteView: View {
+    @Environment(\.pulseWide) private var wide
     let hops: [Hop]
     @EnvironmentObject var lab: Lab
     private func tintFor(_ ms:Double) -> Color { ms < 80 ? .mint : (ms < 200 ? .yellow : .red) }
@@ -247,7 +242,7 @@ struct RouteView: View {
                     }
                 }
             }.animation(.easeInOut(duration:0.4),value:located.count).mapStyle(.standard(pointsOfInterest: .excludingAll))
-                .frame(height: 260).clipShape(RoundedRectangle(cornerRadius: 17))
+                .frame(height: wide ? 385 : 260).clipShape(RoundedRectangle(cornerRadius: 17))
             }
             if located.isEmpty {
                 Text("开启跳点定位后，地图会标出可定位的公网跳点。").font(.caption).foregroundStyle(.secondary)
@@ -258,11 +253,11 @@ struct RouteView: View {
             }
             if !located.isEmpty {
                 Label("已识别的骨干网络",systemImage:"point.3.connected.trianglepath.dotted").font(.headline)
-                Text(paths.isEmpty ? "暂无已知线路匹配" : paths.joined(separator:" → ")).font(.footnote).foregroundStyle(.mint)
+                Text(paths.isEmpty ? "暂无已知线路匹配" : paths.joined(separator:" → ")).font(.footnote).foregroundStyle(Color.pulseBlue)
                 Text("根据已定位跳点的 ASN 匹配。经过 CN2 等网络无法证明套餐等级、回程或全程线路。").font(.caption).foregroundStyle(.secondary)
             }
             Text("绿色 <80 ms · 黄色 80–199 ms · 红色 ≥200 ms").font(.caption)
-            if let e = lab.exitPlace { Text("紫色为上次体检出口 · " + e.title).font(.caption) }
+            if let e = lab.exitPlace { Text("紫色为最近查询出口 · " + e.title).font(.caption) }
             Text("已定位 \(located.count) / \(hops.count) 跳 · 按顺序连接已知地区，不代表实际线路。点按已定位的跳点可放大地图。")
                 .font(.caption).foregroundStyle(.secondary)
             ForEach(hops) { hop in
@@ -271,7 +266,7 @@ struct RouteView: View {
                         .background(Color.mint.opacity(0.14), in: Circle())
                     VStack(alignment: .leading, spacing: 4) {
                         Text(hop.ip.isEmpty ? "*" : hop.ip).font(.subheadline.monospaced())
-                        if let p = hop.place { Text(p.operatorName).font(.caption2).foregroundStyle(.mint) }
+                        if let p = hop.place { Text(p.operatorName).font(.caption2).foregroundStyle(Color.pulseBlue) }
                         if let carrier=Insights.carrier(hop.place?.connection?.asn) {
                             Text(carrier).font(.caption.bold()).foregroundStyle(.cyan)
                         }

@@ -77,6 +77,8 @@ final class Lab: ObservableObject {
     @Published var nat: [Reading] = []
     @Published var privacy: [Reading] = []
     @Published var services: [Reading] = []
+    @Published var checkAddresses: [Reading] = []
+    @Published var checkPrivacy: [Reading] = []
     @Published var checkServices: [Reading] = []
     @Published var checkBili: [Reading] = []
     @Published var bili: [Reading] = []
@@ -85,7 +87,8 @@ final class Lab: ObservableObject {
     @Published var speeds: [Reading] = []
     @Published var timings: [Double] = []
     @Published var score: Int?
-    @Published var history: [String] = UserDefaults.standard.stringArray(forKey:"reports2") ?? []
+    @Published var history = SavedReport.load()
+    @Published var lastPing: String?
     @Published var nodeRows: [Endpoint] = []
     @Published var nodeInfo = ""
     @Published var watch: [Reading] = []
@@ -109,13 +112,11 @@ final class Lab: ObservableObject {
     func stop() { job?.cancel(); step = "正在停止" }
     func save(_ text: String) {
         guard !Task.isCancelled else { return }
-        history.insert(Date.now.formatted(date:.abbreviated,time:.standard) + "  " + text,at:0)
-        history = Array(history.prefix(30))
-        UserDefaults.standard.set(history,forKey:"reports2")
+        history = SavedReport.add(text, to: history)
     }
     func clearHistory() {
-        history = []; trends = []
-        UserDefaults.standard.removeObject(forKey:"reports2")
+        history = []; trends = []; lastPing = nil
+        SavedReport.clear()
         UserDefaults.standard.removeObject(forKey:"pulse.trends")
     }
     func record(_ key:String,_ metric:String,_ value:Double?,unit:String="ms") {
@@ -127,18 +128,7 @@ final class Lab: ObservableObject {
     func report(_ rows: [Reading]) -> String {
         rows.map { "\($0.id)  \($0.value)  \($0.note)" + ($0.location.map { " · " + $0 } ?? "") }.joined(separator:"\n")
     }
-    func check() async {
-        score = nil
-        timings = []
-        addresses = []
-        privacy = []
-        exitPlace = nil
-        services = []
-        checkServices = []
-        checkBili = []
-        bili = []
-        regionReference = ""
-        watch = []
+    func lookupAddresses() async {
         step = "核对出口"
         async let addr4 = Service.ip("https://api.ipify.org")
         async let addr6 = Service.ip("https://api6.ipify.org",v6:true)
@@ -159,6 +149,25 @@ final class Lab: ObservableObject {
         if let p {
             addresses.append(Reading(id:"定位出口",value:p.ip ?? "未知",note:p.title + "  " + p.operatorName))
         }
+        if taskName != "网络体检" { save("IP 查询\n" + report(addresses)) }
+    }
+    func check() async {
+        previousIP = nil
+        score = nil
+        timings = []
+        addresses = []
+        privacy = []
+        exitPlace = nil
+        services = []
+        checkAddresses = []
+        checkPrivacy = []
+        checkServices = []
+        checkBili = []
+        bili = []
+        regionReference = ""
+        watch = []
+        await lookupAddresses()
+        guard !Task.isCancelled else { return }
         await reputation()
         guard !Task.isCancelled else { return }
         for i in 1...5 {
@@ -172,6 +181,8 @@ final class Lab: ObservableObject {
         let spread = (timings.max() ?? 0) - (timings.min() ?? 0)
         let speedPoints = timings.isEmpty ? 0 : max(0,1-avg/1500)*30
         let stability = timings.count < 2 ? 0 : max(0,1-spread/1000)*15
+        checkAddresses = addresses
+        checkPrivacy = privacy
         checkServices = services
         checkBili = bili
         let reached = Double(services.filter { $0.good == true }.count)

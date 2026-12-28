@@ -80,7 +80,7 @@ struct ComparisonPanel:View {
                 Button("取消选择") { selected.removeAll() }.font(.caption).disabled(lab.active || nodes.isEmpty)
             }
             if nodes.isEmpty {
-                Text("在下方列表勾选 1 个节点查出入口，或选 2–4 个节点进行对比。").font(.subheadline)
+                Text("在列表勾选 1 个节点查出入口，或选 2–4 个节点进行对比。").font(.subheadline)
             } else {
                 ForEach(nodes) { n in Text(n.trendKey).font(.caption.monospaced()) }
             }
@@ -118,49 +118,12 @@ struct ComparisonPanel:View {
                     HStack {
                         Text(row.name).font(.subheadline.bold())
                         Spacer()
-                        Text(row.grade).font(.headline).foregroundStyle(.mint)
+                        Text(row.grade).font(.headline).foregroundStyle(Color.pulseBlue)
                     }
                     if let value=row.rating { ProgressView(value:value,total:100) }
                     Rows(rows:row.readings)
                 }
             }
         }.panel()
-    }
-}
-
-struct TrendPanel:View {
-    @EnvironmentObject var lab:Lab
-    @State private var selection=""
-    private var series:[String] {
-        var seen=Set<String>()
-        return lab.trends.reversed().compactMap { seen.insert($0.series).inserted ? $0.series : nil }
-    }
-    private var active:String { series.contains(selection) ? selection : series.first ?? "" }
-    var body:some View {
-        if !lab.trends.isEmpty {
-            VStack(alignment:.leading,spacing:12) {
-                Label("测速趋势",systemImage:"chart.xyaxis.line").font(.headline)
-                let key=active
-                let points=lab.trends.filter { $0.series==key }
-                Picker("选择节点和指标",selection:Binding(get:{key},set:{selection=$0})) {
-                    ForEach(series,id:\.self) { Text($0).tag($0) }
-                }.pickerStyle(.menu).labelsHidden()
-                if let last=points.last {
-                    HStack(alignment:.lastTextBaseline) {
-                        Text(millis(last.value)+" "+last.unit).font(.title2.bold().monospacedDigit()).foregroundStyle(.mint)
-                        Spacer()
-                        Text("最近 · 共 \(points.count) 次").font(.caption).foregroundStyle(.secondary)
-                    }
-                    Chart(points) { p in
-                        LineMark(x:.value("日期",p.date),y:.value("测量值",p.value)).foregroundStyle(.mint)
-                        PointMark(x:.value("日期",p.date),y:.value("测量值",p.value)).foregroundStyle(.cyan)
-                    }.frame(height:150)
-                    let values=points.map(\.value)
-                    Text("最低 \(millis(values.min())) · 中位 \(millis(Insights.median(values))) · 最高 \(millis(values.max())) \(last.unit)").font(.caption)
-                    Text("最近一次 \(last.date.formatted())。按协议、端点和指标归组，仅记录有效值。同端点的不同账号合并统计。")
-                        .font(.caption2).foregroundStyle(.secondary)
-                }
-            }.panel()
-        }
     }
 }

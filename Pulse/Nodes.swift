@@ -10,6 +10,17 @@ struct Endpoint: Identifiable {
     var password: String?
     var serverName: String?
     var alpn: [String] = []
+    // Presentation only. Never use a subscription label as a network destination.
+    var displayName: String?
+    func labeled(_ source: String?) -> Endpoint {
+        guard let source else { return self }
+        let name = source.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name.count <= 80,
+              !name.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else { return self }
+        var copy = self
+        copy.displayName = name
+        return copy
+    }
     var ms: Double?
     var detail = "待测"
     var samples: [Double] = []
@@ -69,8 +80,9 @@ enum Importer {
         var s = line.contains("://") ? line : "tcp://" + line
         if s.hasPrefix("vmess://"), let decoded = decode(String(s.dropFirst(8))),
            let obj = try? JSONSerialization.jsonObject(with:Data(decoded.utf8)) as? [String:Any] {
-            return endpoint(obj["add"] as? String,obj["port"].map { String(describing:$0) },"vmess")
+            return endpoint(obj["add"] as? String,obj["port"].map { String(describing:$0) },"vmess")?.labeled(obj["ps"] as? String)
         }
+        let alias = URLComponents(string: s)?.fragment
         if s.hasPrefix("ss://") && !s.contains("@"),
            let payload = s.dropFirst(5).split(separator:"#").first,
            let decoded = decode(String(payload)), let server = decoded.split(separator:"@").last {
@@ -83,11 +95,11 @@ enum Importer {
             }
             let secret = u.password ?? u.user ?? item(["password"])
             let sni = item(["sni","peer","servername","server_name","host"])
-            return endpoint(u.host,String(u.port ?? 443),"anytls",nil,secret,sni,item(["alpn"]))
+            return endpoint(u.host,String(u.port ?? 443),"anytls",nil,secret,sni,item(["alpn"]))?.labeled(alias)
         }
         guard let port = u.port else { return nil }
         let credential = ["socks","socks5","http","https"].contains(u.scheme?.lowercased() ?? "")
-        return endpoint(u.host,String(port),u.scheme,credential ? u.user : nil,credential ? u.password : nil)
+        return endpoint(u.host,String(port),u.scheme,credential ? u.user : nil,credential ? u.password : nil)?.labeled(alias)
     }
     static func parse(_ text:String) -> [Endpoint] {
         let input = text.trimmingCharacters(in:.whitespacesAndNewlines)
@@ -112,7 +124,7 @@ enum Importer {
                 let tls = obj["tls"] as? [String:Any]
                 let alpns = (tls?["alpn"] as? [String])?.joined(separator:",") ?? (tls?["alpn"] as? String)
                 add(endpoint(obj["server"] as? String,String(describing:rawPort),"anytls",
-                             nil,obj["password"] as? String,tls?["server_name"] as? String,alpns))
+                             nil,obj["password"] as? String,tls?["server_name"] as? String,alpns)?.labeled(obj["tag"] as? String))
                 if nodes.count >= 100 { break }
             }
             if !nodes.isEmpty { return nodes }
@@ -120,7 +132,7 @@ enum Importer {
         func flush() {
             var type = fields["type"]
             if type == "http" && fields["tls"] == "true" { type = "https" }
-            if type != nil { add(endpoint(fields["server"],fields["port"],type,fields["username"],fields["password"],fields["sni"] ?? fields["servername"],fields["alpn"])) }
+            if type != nil { add(endpoint(fields["server"],fields["port"],type,fields["username"],fields["password"],fields["sni"] ?? fields["servername"],fields["alpn"])?.labeled(fields["name"])) }
             fields = [:]
         }
         // Preserve commas inside quoted passwords and inline ALPN arrays.
@@ -162,7 +174,7 @@ enum Importer {
                 let pair = kv.split(separator:":",maxSplits:1)
                 guard pair.count == 2 else { continue }
                 let key = pair[0].trimmingCharacters(in:trim)
-                if ["server","type","port","username","password","tls","sni","servername","alpn"].contains(key) {
+                if ["name","server","type","port","username","password","tls","sni","servername","alpn"].contains(key) {
                     let value = pair[1].trimmingCharacters(in:trim)
                     fields[key] = key == "alpn" ? value.filter { !"[]\"'".contains($0) } : value
                 }

@@ -38,6 +38,7 @@ private enum Sphere {
 }
 
 struct RouteGlobe: View {
+    @Environment(\.pulseWide) private var wide
     let hops:[Hop]
     let exit:Place?
     let selected:Int?
@@ -60,7 +61,7 @@ struct RouteGlobe: View {
                 draw(&context,size,clock.date.timeIntervalSinceReferenceDate)
             }
         }
-        .frame(height:312).background(Color(red:0.015,green:0.05,blue:0.10))
+        .frame(height:wide ? 385 : 312).background(Color(red:0.015,green:0.05,blue:0.10))
         .clipShape(RoundedRectangle(cornerRadius:17))
         .gesture(DragGesture(minimumDistance:6)
             .updating($drag) { value,state,_ in state=value.translation }
@@ -140,6 +141,63 @@ struct RouteGlobe: View {
             let tint:Color = hop.id==selected ? .white : (hop.ms<80 ? .mint : (hop.ms<200 ? .yellow : .red))
             ctx.fill(Path(ellipseIn:circle(xy,9)),with:.color(tint))
             ctx.draw(Text("\(hop.id)").font(.system(size:10,weight:.bold)).foregroundColor(.black),at:xy)
+        }
+    }
+}
+
+/// Decorative rotating Earth, centered on the most recent exit when available.
+struct OverviewGlobe: View {
+    let place: Place?
+    let animated: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let moving = animated && !reduceMotion
+        TimelineView(.animation(minimumInterval: 1.0 / 12, paused: !moving)) { clock in
+            let seconds = moving ? clock.date.timeIntervalSinceReferenceDate : 0
+            Canvas { context, size in
+                draw(&context, size: size, phase: sin(seconds * 0.25))
+            }
+        }.accessibilityHidden(true).allowsHitTesting(false)
+    }
+
+    private func draw(_ ctx: inout GraphicsContext, size: CGSize, phase: Double) {
+        let r = min(size.width, size.height) * 0.48
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        let longitude = (place?.longitude ?? 119) + phase * 16
+        let facing = Sphere.point(longitude, place?.latitude ?? 25)
+        let right = Sphere.point(longitude + 90, 0)
+        let up = simd_cross(facing, right)
+        func projected(_ v: Sphere.V) -> CGPoint? {
+            guard simd_dot(v, facing) > 0 else { return nil }
+            return CGPoint(x: center.x + r * CGFloat(simd_dot(v, right)),
+                           y: center.y - r * CGFloat(simd_dot(v, up)))
+        }
+        func disc(_ p: CGPoint, _ radius: CGFloat) -> CGRect {
+            CGRect(x: p.x - radius, y: p.y - radius, width: radius * 2, height: radius * 2)
+        }
+        let ocean = Path(ellipseIn: disc(center, r))
+        let blue = Gradient(colors: [.pulseBlue, .pulseBlue, .blue, .cyan])
+        ctx.fill(ocean, with: .radialGradient(blue, center: center, startRadius: 0, endRadius: r))
+        ctx.stroke(ocean, with: .color(.white.opacity(0.7)), lineWidth: 1)
+        var grid = Path()
+        for line in Sphere.grid {
+            var pen = false
+            for v in line {
+                guard let p = projected(v) else { pen = false; continue }
+                if pen { grid.addLine(to: p) } else { grid.move(to: p) }
+                pen = true
+            }
+        }
+        ctx.stroke(grid, with: .color(.white.opacity(0.26)), lineWidth: 0.5)
+        var dots = Path()
+        for v in Sphere.land {
+            if let p = projected(v) { dots.addEllipse(in: disc(p, 0.82)) }
+        }
+        ctx.fill(dots, with: .color(.white.opacity(0.7)))
+        if let place, let p = projected(Sphere.point(place.longitude, place.latitude)) {
+            ctx.fill(Path(ellipseIn: disc(p, 9)), with: .color(.mint.opacity(0.6)))
+            ctx.fill(Path(ellipseIn: disc(p, 4)), with: .color(.white))
         }
     }
 }
