@@ -2,7 +2,33 @@ import Foundation
 
 @main
 struct NodeTests {
+    static func testReportHistory() {
+        let suite = "pulse.tests." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let old = "2026年12月1日  带宽与负载\n下载  18 Mbps"
+        defaults.set([old], forKey: "reports2")
+        var rows = SavedReport.load(defaults: defaults)
+        precondition(rows.first?.text == old && rows.first?.date == nil)
+        rows = SavedReport.add("网络体检  86 分\nIPv4  192.0.2.1", to: rows, defaults: defaults)
+        let restored = SavedReport.load(defaults: defaults)
+        precondition(restored.count == 2 && restored.last?.text == old)
+        precondition(restored[0].title == "网络体检" && restored[0].date != nil)
+        precondition(restored[0].id == rows[0].id)
+        for i in 1...32 {
+            rows = SavedReport.add("节点 TCP\n\(i)", to: rows, defaults: defaults)
+        }
+        precondition(rows.count == 30 && rows.first?.category == "节点")
+        precondition(defaults.stringArray(forKey: "reports2") == rows.map(\.text))
+        SavedReport.clear(defaults: defaults)
+        precondition(SavedReport.load(defaults: defaults).isEmpty)
+    }
+
     static func main() throws {
+        testReportHistory()
+        let named = Importer.parse("https://example.org:443#Tokyo%2001")
+        precondition(named.first?.displayName == "Tokyo 01")
+        precondition(named.first?.address == "example.org:443")
         let a = "socks5://user:p%40ss@example.com:1080"
         let sample = [a,a,"ss://xxx@example.com:8080","hy2://test@example.com:4040","[2001:db8::1]:443"].joined(separator:"\n")
         let nodes = Importer.parse(Data(sample.utf8).base64EncodedString())
@@ -23,6 +49,7 @@ struct NodeTests {
             tls: true
         """
         let list = Importer.parse(clash)
+        precondition(list.first?.displayName == "edge")
         precondition(list.count == 2 && list[1].kind == "https" && list[0].password == nil)
         let vm = Data(#"{"add":"example.org","port":8080}"#.utf8).base64EncodedString()
         precondition(Importer.parse("vmess://"+vm).first?.address == "example.org:8080")

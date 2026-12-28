@@ -156,3 +156,67 @@ enum ReportLayout {
         return result
     }
 }
+
+struct SavedReport: Codable, Identifiable {
+    let id: UUID
+    let date: Date?
+    let title: String
+    let text: String
+
+    init(_ body: String, date: Date?) {
+        self.id = UUID()
+        self.date = date
+        let line = String(body.prefix { !$0.isNewline })
+        title = date == nil ? "旧版报告" : line.components(separatedBy: "  ").first ?? "检测报告"
+        text = (date.map { $0.formatted(date: .abbreviated, time: .standard) + "  " } ?? "") + body
+    }
+
+    static func load(defaults: UserDefaults = .standard) -> [SavedReport] {
+        if let data = defaults.data(forKey: "pulse.reports3"),
+           let records = try? JSONDecoder().decode([SavedReport].self, from: data) {
+            let raw = defaults.stringArray(forKey: "reports2")
+            if raw == nil || raw == records.map(\.text) { return records }
+        }
+        // Earlier versions embedded a localized timestamp in the report text.
+        return (defaults.stringArray(forKey: "reports2") ?? []).map { SavedReport($0, date: nil) }
+    }
+
+    static func add(_ body: String, to existing: [SavedReport], defaults: UserDefaults = .standard) -> [SavedReport] {
+        let updated = [SavedReport(body, date: Date())] + Array(existing.prefix(29))
+        if let encoded = try? JSONEncoder().encode(updated) {
+            defaults.set(encoded, forKey: "pulse.reports3")
+            // Keep the original export format readable by a previous build.
+            defaults.set(updated.map(\.text), forKey: "reports2")
+        }
+        return updated
+    }
+
+    static func clear(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: "pulse.reports3")
+        defaults.removeObject(forKey: "reports2")
+    }
+
+    var group: String {
+        guard let date else { return "旧版记录" }
+        if Calendar.current.isDateInToday(date) { return "今天" }
+        if Calendar.current.isDateInYesterday(date) { return "昨天" }
+        return date.formatted(date: .abbreviated, time: .omitted)
+    }
+
+    var category: String {
+        if date == nil { return "旧版" }
+        if title.contains("节点") || title.contains("代理") { return "节点" }
+        if title.contains("IP") || title.contains("出口") || title.contains("DNS") { return "隐私" }
+        if title.contains("带宽") || title.contains("Ping") || title.contains("网页") { return "测速" }
+        return "其他"
+    }
+
+    var symbol: String {
+        switch category {
+        case "节点": return "point.3.connected.trianglepath.dotted"
+        case "测速": return "speedometer"
+        case "隐私": return "checkmark.shield"
+        default: return "waveform.path.ecg"
+        }
+    }
+}
