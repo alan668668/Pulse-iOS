@@ -34,4 +34,4 @@ Pulse 是一款用 SwiftUI 编写的 iPhone 和 iPad 网络诊断工具，支持
 
 也可以在仓库根目录运行 `python3 build_ipa.py`，执行节点测试并生成未签名的 `Pulse-Unsigned.ipa`。完整测试和打包步骤见 [GitHub Actions 工作流](.github/workflows/ipa.yml)。
 
-当前构建直接使用仓库中的[源码](Pulse/)。原仓库中的 Pulse-iOS-Build.zip 是改版前的快照，本源码包不包含该快照。
+当前构建直接使用仓库中的[源码](Pulse/)。[Pulse-iOS-Build.zip](Pulse-iOS-Build.zip) 保留了改版前 2.2（Build 5）的源码快照。
