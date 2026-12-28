@@ -1,0 +1,139 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+/* Begin PBXFileReference section */
+		AAAAAAAAAAAAAAAAAAAAAA20 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseApp.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA67 = {isa = PBXFileReference; lastKnownFileType = text.json; path = Land.json; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA66 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Report.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA65 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureViews.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA64 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Globe.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA63 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeChecks.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA62 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Timing.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA61 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analysis.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA60 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Insights.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA45 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnyTLS.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA44 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platforms.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA43 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diagnostics.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA42 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screens.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA41 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nodes.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA40 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lab.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA21 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Monitor.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA22 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Network.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA23 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Probe.c; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA24 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Probe.h; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA25 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Packet.h; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAA26 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAAA6 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pulse.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXBuildFile section */
+		AAAAAAAAAAAAAAAAAAAAAA30 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA20; };
+		AAAAAAAAAAAAAAAAAAAAAA76 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA66; };
+		AAAAAAAAAAAAAAAAAAAAAA75 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA65; };
+		AAAAAAAAAAAAAAAAAAAAAA74 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA64; };
+		AAAAAAAAAAAAAAAAAAAAAA73 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA63; };
+		AAAAAAAAAAAAAAAAAAAAAA72 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA62; };
+		AAAAAAAAAAAAAAAAAAAAAA71 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA61; };
+		AAAAAAAAAAAAAAAAAAAAAA70 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA60; };
+		AAAAAAAAAAAAAAAAAAAAAA55 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA45; };
+		AAAAAAAAAAAAAAAAAAAAAA54 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA44; };
+		AAAAAAAAAAAAAAAAAAAAAA53 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA43; };
+		AAAAAAAAAAAAAAAAAAAAAA52 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA42; };
+		AAAAAAAAAAAAAAAAAAAAAA51 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA41; };
+		AAAAAAAAAAAAAAAAAAAAAA50 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA40; };
+		AAAAAAAAAAAAAAAAAAAAAA31 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA21; };
+		AAAAAAAAAAAAAAAAAAAAAA32 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA22; };
+		AAAAAAAAAAAAAAAAAAAAAA33 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA23; };
+		AAAAAAAAAAAAAAAAAAAAAA36 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA26; };
+		AAAAAAAAAAAAAAAAAAAAAA77 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA67; };
+/* End PBXBuildFile section */
+
+/* Begin PBXProject section */
+		AAAAAAAAAAAAAAAAAAAAAAA1 = {isa = PBXProject; attributes = {LastUpgradeCheck = 1600; }; buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAA10; compatibilityVersion = "Xcode 14.0"; developmentRegion = "zh-Hans"; knownRegions = ("zh-Hans", en, Base, ); mainGroup = AAAAAAAAAAAAAAAAAAAAAAA2; productRefGroup = AAAAAAAAAAAAAAAAAAAAAAA4; projectDirPath = ""; projectRoot = ""; targets = (AAAAAAAAAAAAAAAAAAAAAAA5, ); };
+/* End PBXProject section */
+
+/* Begin PBXGroup section */
+		AAAAAAAAAAAAAAAAAAAAAAA2 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAAAA3, AAAAAAAAAAAAAAAAAAAAAAA4, ); sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAAA3 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAAA20, AAAAAAAAAAAAAAAAAAAAAA67, AAAAAAAAAAAAAAAAAAAAAA66, AAAAAAAAAAAAAAAAAAAAAA65, AAAAAAAAAAAAAAAAAAAAAA64, AAAAAAAAAAAAAAAAAAAAAA63, AAAAAAAAAAAAAAAAAAAAAA62, AAAAAAAAAAAAAAAAAAAAAA61, AAAAAAAAAAAAAAAAAAAAAA60, AAAAAAAAAAAAAAAAAAAAAA45, AAAAAAAAAAAAAAAAAAAAAA44, AAAAAAAAAAAAAAAAAAAAAA43, AAAAAAAAAAAAAAAAAAAAAA42, AAAAAAAAAAAAAAAAAAAAAA41, AAAAAAAAAAAAAAAAAAAAAA40, AAAAAAAAAAAAAAAAAAAAAA21, AAAAAAAAAAAAAAAAAAAAAA22, AAAAAAAAAAAAAAAAAAAAAA23, AAAAAAAAAAAAAAAAAAAAAA24, AAAAAAAAAAAAAAAAAAAAAA25, AAAAAAAAAAAAAAAAAAAAAA26, ); path = Pulse; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAAA4 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAAAA6, ); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AAAAAAAAAAAAAAAAAAAAAAA5 = {isa = PBXNativeTarget; buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAA11; buildPhases = (AAAAAAAAAAAAAAAAAAAAAAA7, AAAAAAAAAAAAAAAAAAAAAAA8, AAAAAAAAAAAAAAAAAAAAAAA9, ); buildRules = (); dependencies = (); name = Pulse; productName = Pulse; productReference = AAAAAAAAAAAAAAAAAAAAAAA6; productType = "com.apple.product-type.application"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AAAAAAAAAAAAAAAAAAAAAAA7 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AAAAAAAAAAAAAAAAAAAAAA30, AAAAAAAAAAAAAAAAAAAAAA76, AAAAAAAAAAAAAAAAAAAAAA75, AAAAAAAAAAAAAAAAAAAAAA74, AAAAAAAAAAAAAAAAAAAAAA73, AAAAAAAAAAAAAAAAAAAAAA72, AAAAAAAAAAAAAAAAAAAAAA71, AAAAAAAAAAAAAAAAAAAAAA70, AAAAAAAAAAAAAAAAAAAAAA55, AAAAAAAAAAAAAAAAAAAAAA54, AAAAAAAAAAAAAAAAAAAAAA53, AAAAAAAAAAAAAAAAAAAAAA52, AAAAAAAAAAAAAAAAAAAAAA51, AAAAAAAAAAAAAAAAAAAAAA50, AAAAAAAAAAAAAAAAAAAAAA31, AAAAAAAAAAAAAAAAAAAAAA32, AAAAAAAAAAAAAAAAAAAAAA33, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AAAAAAAAAAAAAAAAAAAAAAA8 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AAAAAAAAAAAAAAAAAAAAAAA9 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (AAAAAAAAAAAAAAAAAAAAAA36, AAAAAAAAAAAAAAAAAAAAAA77, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin XCConfigurationList section */
+		AAAAAAAAAAAAAAAAAAAAAA10 = {isa = XCConfigurationList; buildConfigurations = (AAAAAAAAAAAAAAAAAAAAAA12, AAAAAAAAAAAAAAAAAAAAAA13, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		AAAAAAAAAAAAAAAAAAAAAA11 = {isa = XCConfigurationList; buildConfigurations = (AAAAAAAAAAAAAAAAAAAAAA14, AAAAAAAAAAAAAAAAAAAAAA15, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+
+/* Begin XCBuildConfiguration section */
+		AAAAAAAAAAAAAAAAAAAAAA12 = {isa = XCBuildConfiguration; buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			}; name = Debug; };
+		AAAAAAAAAAAAAAAAAAAAAA13 = {isa = XCBuildConfiguration; buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			}; name = Release; };
+		AAAAAAAAAAAAAAAAAAAAAA14 = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "保存你选择的网络检测报告图片。";
+				INFOPLIST_KEY_CFBundleDisplayName = "网络探测";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "用于测试你指定的局域网设备及网关的网络连接。";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 2.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.pulse.network;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "Pulse/Probe.h";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			}; name = Debug; };
+		AAAAAAAAAAAAAAAAAAAAAA15 = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "保存你选择的网络检测报告图片。";
+				INFOPLIST_KEY_CFBundleDisplayName = "网络探测";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "用于测试你指定的局域网设备及网关的网络连接。";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 2.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.pulse.network;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "Pulse/Probe.h";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			}; name = Release; };
+/* End XCBuildConfiguration section */
+	};
+	rootObject = AAAAAAAAAAAAAAAAAAAAAAA1;
+}
