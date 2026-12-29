@@ -95,7 +95,13 @@ struct Home: View {
                     .background(Color.pulseBlue.gradient, in: RoundedRectangle(cornerRadius: 11))
                 Text("Pulse").font(.largeTitle.bold()).minimumScaleFactor(0.72)
                 Spacer()
-                Text(network).font(.caption).foregroundStyle(.secondary)
+                if network == "Wi-Fi" {
+                    Button { open(.wifi) } label: {
+                        Label("Wi-Fi", systemImage: "wifi").font(.caption.bold())
+                    }.accessibilityLabel("查看 Wi-Fi 设备")
+                } else {
+                    Text(network).font(.caption).foregroundStyle(.secondary)
+                }
                 Button { settings = true } label: { Image(systemName: "gearshape").pulseCircle() }
                     .accessibilityLabel("设置")
             }

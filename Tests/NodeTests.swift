@@ -24,7 +24,41 @@ struct NodeTests {
         precondition(SavedReport.load(defaults: defaults).isEmpty)
     }
 
+    static func testLocalNetwork() throws {
+        let services: [WiFiDevice.Advertisement] = [
+            .init(name: "TV", service: "_airplay._tcp", host: "TV.local.", addresses: ["192.0.2.2"]),
+            .init(name: "Audio", service: "_raop._tcp", host: "tv.local", addresses: ["2001:db8::2"]),
+            .init(name: "TV", service: "_http._tcp", host: "tv2.local.", addresses: ["192.0.2.3"]),
+            .init(name: "Self", service: "_http._tcp", host: "phone.local.", addresses: ["192.0.2.4"])
+        ]
+        let found = WiFiDevice.group(services, excluding: ["192.0.2.4"])
+        precondition(found.count == 2 && found[0].id == "tv.local")
+        precondition(found[0].name == "TV" && found[0].services.count == 2 && found[0].addresses.count == 2)
+        precondition(WiFiDevice.group([], excluding: []).isEmpty)
+
+        let csv = "\u{feff}时间,设备,域名\r\n1700000000,\"A,B\",Example.org.\r\n" +
+            "1700000001000,\"A,B\",example.org\r\n2026-12-28 20:00:00,TV,example.net\r\n" +
+            "invalid,TV,example.net\r\n1700000000,TV,https://example.org/private\r\n"
+        let log = try DNSLog.parse(Data(csv.utf8))
+        precondition(log.count == 3 && log.skipped == 2 && log.clients.count == 2)
+        let first = log.clients[0]
+        precondition(first.id == "A,B" && first.domains == 1 && first.queries.count == 2)
+        precondition(first.queries[0].time.timeIntervalSince1970 == 1700000001)
+        let api = #"{"data":[{"time":"2026-12-28T12:00:00Z","client":"TV","question":{"name":"Example.org"}}]}"#
+        let apiLog = try DNSLog.parse(Data(api.utf8))
+        precondition(apiLog.clients.first?.queries.first?.domain == "example.org")
+        let raw = """
+        {"T":"2026-12-28T20:00:00.123456789+08:00","IP":"192.0.2.2","QH":"example.org"}
+        {"time":1700000000,"client":"192.0.2.2","domain":"example.net"}
+        """
+        let lines = try DNSLog.parse(Data(raw.utf8))
+        precondition(lines.clients.count == 1 && lines.clients[0].domains == 2)
+        precondition((try? DNSLog.parse(Data("bad input".utf8))) == nil)
+        precondition((try? DNSLog.parse(Data(count: 5 * 1024 * 1024 + 1))) == nil)
+    }
+
     static func main() throws {
+        try testLocalNetwork()
         testReportHistory()
         let named = Importer.parse("https://example.org:443#Tokyo%2001")
         precondition(named.first?.displayName == "Tokyo 01")

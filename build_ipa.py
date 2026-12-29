@@ -17,7 +17,8 @@ with tempfile.TemporaryDirectory() as temp:
     run(["xcrun", "--sdk", "macosx", "swiftc", "-DIMPORT_TESTS",
          str(root / "Pulse/Nodes.swift"), str(root / "Pulse/AnyTLS.swift"),
          str(root / "Pulse/Platforms.swift"), str(root / "Pulse/Diagnostics.swift"),
-         str(root / "Pulse/Insights.swift"), str(root / "Tests/NodeTests.swift"), "-o", test])
+         str(root / "Pulse/Insights.swift"), str(root / "Pulse/DNSLog.swift"),
+         str(root / "Pulse/WiFiDevices.swift"), str(root / "Tests/NodeTests.swift"), "-o", test])
     run([test])
     command = ["xcodebuild", "-project", str(root / "Pulse.xcodeproj"),
                "-target", "Pulse", "-configuration", "Release", "-sdk", "iphoneos",
@@ -29,6 +30,9 @@ with tempfile.TemporaryDirectory() as temp:
     info = plistlib.loads((app / "Info.plist").read_bytes())
     if info["CFBundleSupportedPlatforms"] != ["iPhoneOS"]:
         raise RuntimeError("Expected a device build")
+    services = plistlib.loads((root / "Pulse/Info.plist").read_bytes())["NSBonjourServices"]
+    if info.get("NSBonjourServices") != services or not info.get("NSLocalNetworkUsageDescription"):
+        raise RuntimeError("Missing local network privacy settings")
     run(["lipo", str(app / info["CFBundleExecutable"]), "-verify_arch", "arm64"])
     if signed:
         if not (app / "embedded.mobileprovision").is_file():

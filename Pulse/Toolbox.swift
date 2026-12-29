@@ -7,6 +7,7 @@ enum Tool: String, CaseIterable, Identifiable {
     case ipv6 = "IPv6 检测", exit = "出口对比", rtc = "WebRTC"
     case ai = "AI 服务", media = "流媒体", bili = "B 站港澳台"
     case region = "全球延迟", web = "网站检测", load = "负载延迟"
+    case wifi = "Wi-Fi 设备", dnsLog = "DNS 日志"
 
     var id: String { rawValue }
     var icon: (String, Color) {
@@ -29,6 +30,8 @@ enum Tool: String, CaseIterable, Identifiable {
         case .region: return ("globe.europe.africa", .pulseBlue)
         case .web: return ("safari", .pulseGreen)
         case .load: return ("chart.line.uptrend.xyaxis", .orange)
+        case .wifi: return ("wifi", .pulseBlue)
+        case .dnsLog: return ("doc.text.magnifyingglass", .pulseGreen)
         }
     }
 }
@@ -55,6 +58,7 @@ struct Toolbox: View {
                 TextField("搜索工具", text: $query).textFieldStyle(.roundedBorder)
                 if !Tool.allCases.contains(where: matches) { Text("没有匹配的工具").foregroundStyle(.secondary) }
             }
+            group("局域网", [.wifi, .dnsLog])
             group("网络检测", [.speed, .ping, .trace, .tcp, .dns, .nat])
             group("IP 与隐私", [.ip, .quality, .leak, .ipv6, .exit, .rtc])
             group("服务检测", [.ai, .media, .bili, .region, .web, .load])
@@ -62,7 +66,9 @@ struct Toolbox: View {
     }
 
     private func matches(_ tool: Tool) -> Bool {
-        query.isEmpty || tool.rawValue.localizedCaseInsensitiveContains(query)
+        let aliases: [Tool: String] = [.wifi: "wifi 局域网 连接设备", .dnsLog: "查询记录 域名 日志导入"]
+        return query.isEmpty || tool.rawValue.localizedCaseInsensitiveContains(query)
+            || aliases[tool]?.localizedCaseInsensitiveContains(query) == true
     }
 
     @ViewBuilder private func group(_ title: String, _ items: [Tool]) -> some View {
@@ -99,6 +105,8 @@ struct ToolDetail: View {
                 Dashboard(model: speed).disabled(path.running)
             case .trace:
                 Dashboard(model: path).disabled(speed.running)
+            case .dnsLog:
+                DNSLogView()
             default:
                 PulsePage(readingWidth: true) { detail }
             }
@@ -137,7 +145,8 @@ struct ToolDetail: View {
         case .quality: QualityCard()
         case .nat: NATCard()
         case .region: RegionCard()
-        case .ping, .web, .tcp, .trace: EmptyView()
+        case .wifi: WiFiDevices()
+        case .ping, .web, .tcp, .trace, .dnsLog: EmptyView()
         }
     }
 }
